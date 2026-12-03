@@ -672,6 +672,7 @@
   </nav>
 
   <script src="js/app-settings.js"></script>
+  <script src="js/app-load-error.js"></script>
   <script src="js/app-i18n-common.js"></script>
   <script src="js/app-progress.js"></script>
   <script>
@@ -1401,15 +1402,15 @@
       applyI18n();
       try {
         [summaryData, drillData] = await Promise.all([
-          fetchListening('summary').catch(() => { console.warn('[listening] summary fallback'); return MOCK_SUMMARY; }),
-          fetchListening('drill').catch(() => { console.warn('[listening] drill fallback'); return MOCK_DRILL; }),
+          fetchListening('summary').catch((e) => { AppLoadError.show('listening summary', e); return []; }),
+          fetchListening('drill').catch((e) => { AppLoadError.show('listening drill', e); return []; }),
         ]);
         hideLoading();
         showChapterView();
       } catch (err) {
-        console.error('[listening] init', err);
-        summaryData = MOCK_SUMMARY;
-        drillData = MOCK_DRILL;
+        AppLoadError.show('listening init', err);
+        summaryData = [];
+        drillData = [];
         hideLoading();
         showChapterView();
       }

@@ -1235,6 +1235,7 @@
   </nav>
 
   <script src="js/app-settings.js"></script>
+  <script src="js/app-load-error.js"></script>
   <script src="js/app-i18n-common.js"></script>
   <script src="js/app-progress.js"></script>
   <script>
@@ -1442,8 +1443,8 @@
         }
         throw new Error('empty');
       } catch (err) {
-        console.warn('[vocab] list API fallback', err);
-        return MOCK_WORDS_FALLBACK;
+        AppLoadError.show('vocab list', err);
+        return [];
       }
     }
 
@@ -1465,8 +1466,8 @@
         }
         throw new Error('empty');
       } catch (err) {
-        console.warn('[vocab] exam API fallback', err);
-        return MOCK_PRACTICE_FALLBACK;
+        AppLoadError.show('vocab exam', err);
+        return [];
       }
     }
 
@@ -1481,9 +1482,9 @@
           fetchPracticeQuestions(),
         ]);
       } catch (err) {
-        console.error('[vocab] init error', err);
-        apiWords = MOCK_WORDS_FALLBACK;
-        apiPracticeQuestions = MOCK_PRACTICE_FALLBACK;
+        AppLoadError.show('vocab init', err);
+        apiWords = [];
+        apiPracticeQuestions = [];
       }
 
       // ローディング画面を非表示

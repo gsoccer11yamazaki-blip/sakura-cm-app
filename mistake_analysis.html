@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>body.auth-pending > *:not(script) { visibility: hidden; }</style>
   <style>
     :root {
       --bg-primary: #060a0f;
@@ -338,7 +340,7 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-pending">
   <div class="app">
     <header class="header">
       
@@ -705,7 +707,25 @@
     document.getElementById('refreshBtn').addEventListener('click', loadData);
     document.getElementById('userFilter').addEventListener('change', renderDashboard);
 
-    loadData();
+    // 受験者の氏名と間違い内容を含むため、人事部（super_admin）だけが閲覧できる
+    (async () => {
+      try {
+        const sb = supabase.createClient(
+          'https://ztedlnyeeodvdyxzqpiz.supabase.co',
+          'sb_publishable_WFtrwdK97JIawHiQZyLELg_h08mZifP'
+        );
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) { location.replace('login.html'); return; }
+        const { data: me, error } = await sb.from('bb_users').select('role').eq('id', session.user.id).single();
+        if (error || !me || me.role !== 'super_admin') { location.replace('login.html'); return; }
+      } catch (err) {
+        console.error('[mistake_analysis] auth', err);
+        location.replace('login.html');
+        return;
+      }
+      document.body.classList.remove('auth-pending');
+      loadData();
+    })();
   </script>
 </body>
 </html>

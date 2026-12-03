@@ -635,6 +635,7 @@
   </nav>
 
   <script src="js/app-settings.js"></script>
+  <script src="js/app-load-error.js"></script>
   <script src="js/app-i18n-common.js"></script>
   <script src="js/app-progress.js"></script>
   <script>
@@ -818,12 +819,27 @@
         if (json.status === 'success' && json.data?.length) return json.data;
         throw new Error('empty');
       } catch (err) {
-        console.warn('[kanji] API fallback to mock', err);
-        return MOCK_KANJI;
+        AppLoadError.show('kanji list', err);
+        return [];
       }
     }
 
+    // 漢字の「実戦問題」専用シートはないため、3種類の練習問題（意味・読み方・漢字）から
+    // ランダムに混ぜて出題する（模擬試験の漢字と同じデータ）
+    const KANJI_EXAM_SIZE = 30;
+    async function fetchKanjiExamQuestions() {
+      const [m, r, k] = await Promise.all(['drill_meaning', 'drill_reading', 'drill_kanji'].map(fetchDrillQuestions));
+      if (!m.length && !r.length && !k.length) return [];
+      const all = [...m, ...r, ...k];
+      for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+      }
+      return all.slice(0, KANJI_EXAM_SIZE);
+    }
+
     async function fetchDrillQuestions(type) {
+      if (type === 'exam') return fetchKanjiExamQuestions();
       const url = `${API_BASE}?api_key=${encodeURIComponent(API_KEY)}&category=kanji&type=${encodeURIComponent(type)}&lang=${encodeURIComponent(API_LANG())}&limit=200`;
       try {
         const res = await fetch(url);
@@ -832,8 +848,8 @@
         if (json.status === 'success' && json.data?.length) return json.data;
         throw new Error('empty');
       } catch (err) {
-        console.warn('[kanji] drill API fallback to mock', type, err);
-        return MOCK_DRILLS[type] || [];
+        AppLoadError.show('kanji ' + type, err);
+        return [];
       }
     }
 

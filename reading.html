@@ -476,6 +476,7 @@
   </nav>
 
   <script src="js/app-settings.js"></script>
+  <script src="js/app-load-error.js"></script>
   <script src="js/app-i18n-common.js"></script>
   <script src="js/app-progress.js"></script>
   <script>
@@ -693,8 +694,8 @@
         }
         throw new Error('empty');
       } catch (err) {
-        console.warn('[reading] practice API fallback', err);
-        return MOCK_PRACTICE;
+        AppLoadError.show('reading practice', err);
+        return [];
       }
     }
 
@@ -709,8 +710,8 @@
         }
         throw new Error('empty');
       } catch (err) {
-        console.warn('[reading] exam API fallback', err);
-        return MOCK_EXAM;
+        AppLoadError.show('reading exam', err);
+        return [];
       }
     }
 
